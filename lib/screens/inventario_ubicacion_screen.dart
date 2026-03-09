@@ -47,9 +47,9 @@ class _InventarioUbicacionScreenState extends State<InventarioUbicacionScreen> {
         _isLoading = false;
       });
       
-      print('InventarioUbicacionScreen._loadInventario: Cargados ${_inventario.length} items en ${widget.nombreUbicacion}');
+      debugPrint('InventarioUbicacionScreen._loadInventario: Cargados ${_inventario.length} items en ${widget.nombreUbicacion}');
     } catch (e) {
-      print('Error cargando inventario: $e');
+      debugPrint('Error cargando inventario: $e');
       setState(() => _isLoading = false);
       _showError('Error cargando inventario: $e');
     }

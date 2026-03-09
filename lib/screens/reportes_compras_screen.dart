@@ -56,7 +56,7 @@ class _ReportesComprasScreenState extends State<ReportesComprasScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      print('Error cargando reporte: $e');
+      debugPrint('Error cargando reporte: $e');
       setState(() => _isLoading = false);
       _mostrarError('Error cargando reporte: $e');
     }

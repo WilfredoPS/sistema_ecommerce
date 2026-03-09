@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/sync_service.dart';
 
@@ -23,7 +24,7 @@ class SyncNotifier extends Notifier<SyncState> {
       await _syncService.syncAll();
       state = SyncState(isSyncing: _syncService.isSyncing, lastSyncTime: _syncService.lastSyncTime);
     } catch (e) {
-      print('Error en sincronización: $e');
+      debugPrint('Error en sincronización: $e');
       rethrow;
     }
   }

@@ -31,7 +31,7 @@ class _ReporteVentaGlobalDiaScreenState extends State<ReporteVentaGlobalDiaScree
         _isLoading = false;
       });
     } catch (e) {
-      print('Error cargando reporte: $e');
+      debugPrint('Error cargando reporte: $e');
       setState(() => _isLoading = false);
       _mostrarError('Error cargando reporte: $e');
     }
@@ -209,9 +209,9 @@ class _ReporteVentaGlobalDiaScreenState extends State<ReporteVentaGlobalDiaScree
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [

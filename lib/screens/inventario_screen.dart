@@ -29,7 +29,7 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
   }
 
   Future<void> _loadData() async {
-    print('InventarioScreen._loadData: Cargando datos...');
+    debugPrint('InventarioScreen._loadData: Cargando datos...');
     
     // Cargar ubicaciones
     final almacenes = await _almacenService.getAll();
@@ -37,11 +37,11 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
     
     // Log detallado de tiendas
     for (var tienda in tiendas) {
-      print('InventarioScreen._loadData: Tienda encontrada: ${tienda.nombre} (${tienda.codigo}) - Activa: ${tienda.activo}');
+      debugPrint('InventarioScreen._loadData: Tienda encontrada: ${tienda.nombre} (${tienda.codigo}) - Activa: ${tienda.activo}');
     }
     
-    print('InventarioScreen._loadData: Almacenes cargados: ${almacenes.length}');
-    print('InventarioScreen._loadData: Tiendas cargadas: ${tiendas.length}');
+    debugPrint('InventarioScreen._loadData: Almacenes cargados: ${almacenes.length}');
+    debugPrint('InventarioScreen._loadData: Tiendas cargadas: ${tiendas.length}');
     
     setState(() {
       _almacenes = almacenes;
@@ -205,9 +205,9 @@ class _InventarioScreenState extends ConsumerState<InventarioScreen> {
 
   void _mostrarOpcionesUbicacion() {
     final vistaActual = ref.read(inventarioProvider).vistaActual;
-    print('InventarioScreen._mostrarOpcionesUbicacion: Vista actual: $vistaActual');
-    print('InventarioScreen._mostrarOpcionesUbicacion: Almacenes disponibles: ${_almacenes.length}');
-    print('InventarioScreen._mostrarOpcionesUbicacion: Tiendas disponibles: ${_tiendas.length}');
+    debugPrint('InventarioScreen._mostrarOpcionesUbicacion: Vista actual: $vistaActual');
+    debugPrint('InventarioScreen._mostrarOpcionesUbicacion: Almacenes disponibles: ${_almacenes.length}');
+    debugPrint('InventarioScreen._mostrarOpcionesUbicacion: Tiendas disponibles: ${_tiendas.length}');
     
     showModalBottomSheet(
       context: context,

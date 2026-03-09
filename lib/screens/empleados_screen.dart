@@ -289,7 +289,7 @@ class _EmpleadosScreenState extends State<EmpleadosScreen> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: _getRolColor(empleado.rol).withOpacity(0.1),
+                                          color: _getRolColor(empleado.rol).withValues(alpha: 0.1),
                                           borderRadius: BorderRadius.circular(12),
                                           border: Border.all(color: _getRolColor(empleado.rol)),
                                         ),

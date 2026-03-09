@@ -61,9 +61,9 @@ class _TransferenciasScreenState extends ConsumerState<TransferenciasScreen> {
         _isLoading = false;
       });
       
-      print('TransferenciasScreen._loadData: Cargadas ${_transferencias.length} transferencias');
+      debugPrint('TransferenciasScreen._loadData: Cargadas ${_transferencias.length} transferencias');
     } catch (e) {
-      print('Error cargando datos: $e');
+      debugPrint('Error cargando datos: $e');
       setState(() => _isLoading = false);
       _showError('Error al cargar los datos: $e');
     }
@@ -145,10 +145,9 @@ class _TransferenciasScreenState extends ConsumerState<TransferenciasScreen> {
         return;
       }
       await _transferenciaService.completarTransferencia(transferencia.id!);
+      if (!mounted) return;
       _showSuccess('Transferencia completada exitosamente');
       _loadData();
-      
-      // Notificar cambio en inventario
       InventarioNotifier.notifyChange(context);
     } catch (e) {
       _showError('Error al completar transferencia: $e');
@@ -162,6 +161,7 @@ class _TransferenciasScreenState extends ConsumerState<TransferenciasScreen> {
         return;
       }
       await _transferenciaService.anularTransferencia(transferencia.id!);
+      if (!mounted) return;
       _showSuccess('Transferencia anulada exitosamente');
       _loadData();
     } catch (e) {
@@ -273,7 +273,7 @@ class _TransferenciasScreenState extends ConsumerState<TransferenciasScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              value: _filtroEstado,
+                              initialValue: _filtroEstado,
                               decoration: const InputDecoration(
                                 border: OutlineInputBorder(),
                                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -493,7 +493,7 @@ class _FormularioTransferenciaState extends State<_FormularioTransferencia> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              value: _origenTipo,
+                              initialValue: _origenTipo,
                               decoration: const InputDecoration(
                                 labelText: 'Tipo de Origen',
                                 border: OutlineInputBorder(),
@@ -513,7 +513,7 @@ class _FormularioTransferenciaState extends State<_FormularioTransferencia> {
                           const SizedBox(width: 16),
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              value: _origenId,
+                              initialValue: _origenId,
                               decoration: InputDecoration(
                                 labelText: _origenTipo == 'almacen' ? 'Almacén Origen' : 'Tienda Origen',
                                 border: const OutlineInputBorder(),
@@ -558,7 +558,7 @@ class _FormularioTransferenciaState extends State<_FormularioTransferencia> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              value: _destinoTipo,
+                              initialValue: _destinoTipo,
                               decoration: const InputDecoration(
                                 labelText: 'Tipo de Destino',
                                 border: OutlineInputBorder(),
@@ -578,7 +578,7 @@ class _FormularioTransferenciaState extends State<_FormularioTransferencia> {
                           const SizedBox(width: 16),
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              value: _destinoId,
+                              initialValue: _destinoId,
                               decoration: InputDecoration(
                                 labelText: _destinoTipo == 'almacen' ? 'Almacén Destino' : 'Tienda Destino',
                                 border: const OutlineInputBorder(),
@@ -747,17 +747,15 @@ class _FormularioTransferenciaState extends State<_FormularioTransferencia> {
         }).toList();
 
         await _transferenciaService.crear(transferencia, detalles);
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Transferencia creada exitosamente'),
             backgroundColor: Colors.green,
           ),
         );
-        
-        // Notificar cambio en inventario
         InventarioNotifier.notifyChange(context);
       } else {
-        // Actualizar transferencia existente
         widget.transferencia!.origenTipo = _origenTipo;
         widget.transferencia!.origenId = _origenId!;
         widget.transferencia!.destinoTipo = _destinoTipo;
@@ -766,6 +764,7 @@ class _FormularioTransferenciaState extends State<_FormularioTransferencia> {
         widget.transferencia!.sincronizado = false;
 
         await _transferenciaService.actualizar(widget.transferencia!);
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Transferencia actualizada exitosamente'),
@@ -774,8 +773,10 @@ class _FormularioTransferenciaState extends State<_FormularioTransferencia> {
         );
       }
 
+      if (!mounted) return;
       widget.onTransferenciaSaved();
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error al guardar transferencia: $e'),
@@ -811,7 +812,7 @@ class _DialogoAgregarDetalleState extends State<_DialogoAgregarDetalle> {
         mainAxisSize: MainAxisSize.min,
         children: [
           DropdownButtonFormField<String>(
-            value: _productoId,
+            initialValue: _productoId,
             decoration: const InputDecoration(
               labelText: 'Producto',
               border: OutlineInputBorder(),

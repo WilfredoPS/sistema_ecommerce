@@ -43,7 +43,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         _ventasGlobales = await _ventaService.getTotalVentasGlobalDelDia();
       }
     } catch (e) {
-      print('Error cargando datos: $e');
+      debugPrint('Error cargando datos: $e');
     } finally {
       setState(() => _isLoading = false);
     }

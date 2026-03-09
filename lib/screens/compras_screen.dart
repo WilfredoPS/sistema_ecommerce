@@ -32,7 +32,7 @@ class _ComprasScreenState extends ConsumerState<ComprasScreen> {
   @override
   void initState() {
     super.initState();
-    print('ComprasScreen.initState: Inicializando pantalla de compras');
+    debugPrint('ComprasScreen.initState: Inicializando pantalla de compras');
     _loadCompras();
   }
 
@@ -43,14 +43,14 @@ class _ComprasScreenState extends ConsumerState<ComprasScreen> {
   }
 
   Future<void> _loadCompras() async {
-    print('ComprasScreen._loadCompras: Iniciando carga de compras...');
+    debugPrint('ComprasScreen._loadCompras: Iniciando carga de compras...');
     setState(() => _isLoading = true);
     try {
       _compras = await _compraService.getAll();
-      print('ComprasScreen._loadCompras: Compras cargadas: ${_compras.length}');
+      debugPrint('ComprasScreen._loadCompras: Compras cargadas: ${_compras.length}');
       _filtrarCompras();
     } catch (e) {
-      print('ComprasScreen._loadCompras: Error: $e');
+      debugPrint('ComprasScreen._loadCompras: Error: $e');
       _showError('Error cargando compras: $e');
     } finally {
       setState(() => _isLoading = false);
@@ -116,10 +116,9 @@ class _ComprasScreenState extends ConsumerState<ComprasScreen> {
     if (confirmado == true) {
       try {
         await _compraService.completarCompra(compra.numeroCompra);
+        if (!mounted) return;
         _showSuccess('Compra completada');
         _loadCompras();
-        
-        // Notificar cambio en inventario
         InventarioNotifier.notifyChange(context);
       } catch (e) {
         _showError('Error completando compra: $e');
@@ -149,6 +148,7 @@ class _ComprasScreenState extends ConsumerState<ComprasScreen> {
     if (confirmado == true) {
       try {
         await _compraService.anularCompra(compra.numeroCompra);
+        if (!mounted) return;
         _showSuccess('Compra anulada');
         _loadCompras();
       } catch (e) {
@@ -201,7 +201,7 @@ class _ComprasScreenState extends ConsumerState<ComprasScreen> {
 
   Future<void> _mostrarDetalles(Compra compra) async {
     final detalles = await _compraService.getDetalles(compra.numeroCompra);
-    
+    if (!mounted) return;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -237,7 +237,7 @@ class _ComprasScreenState extends ConsumerState<ComprasScreen> {
 
   @override
   Widget build(BuildContext context) {
-    print('ComprasScreen.build: Construyendo pantalla de compras');
+    debugPrint('ComprasScreen.build: Construyendo pantalla de compras');
     return Scaffold(
       appBar: AppBar(
         title: const Text('Gestión de Compras'),
@@ -273,7 +273,7 @@ class _ComprasScreenState extends ConsumerState<ComprasScreen> {
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        value: _filtroEstado,
+                        initialValue: _filtroEstado,
                         decoration: const InputDecoration(
                           labelText: 'Estado',
                           border: OutlineInputBorder(),
@@ -327,7 +327,7 @@ class _ComprasScreenState extends ConsumerState<ComprasScreen> {
                             ),
                             child: ListTile(
                               leading: CircleAvatar(
-                                backgroundColor: _getEstadoColor(compra.estado).withOpacity(0.1),
+                                backgroundColor: _getEstadoColor(compra.estado).withValues(alpha: 0.1),
                                 child: Icon(
                                   Icons.shopping_cart,
                                   color: _getEstadoColor(compra.estado),
@@ -350,7 +350,7 @@ class _ComprasScreenState extends ConsumerState<ComprasScreen> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: _getEstadoColor(compra.estado).withOpacity(0.1),
+                                          color: _getEstadoColor(compra.estado).withValues(alpha: 0.1),
                                           borderRadius: BorderRadius.circular(12),
                                           border: Border.all(color: _getEstadoColor(compra.estado)),
                                         ),
@@ -446,7 +446,7 @@ class _ComprasScreenState extends ConsumerState<ComprasScreen> {
           const SizedBox(height: 8),
           FloatingActionButton(
             onPressed: () {
-              print('ComprasScreen: Botón + presionado');
+              debugPrint('ComprasScreen: Botón + presionado');
               _mostrarFormulario();
             },
             heroTag: "nueva_compra",
@@ -590,14 +590,14 @@ class _FormularioCompraState extends State<_FormularioCompra> {
   }
 
   Future<void> _guardar() async {
-    print('_FormularioCompra._guardar: Iniciando guardado de compra');
+    debugPrint('_FormularioCompra._guardar: Iniciando guardado de compra');
     if (!_formKey.currentState!.validate()) {
-      print('_FormularioCompra._guardar: Validación del formulario falló');
+      debugPrint('_FormularioCompra._guardar: Validación del formulario falló');
       return;
     }
     
     if (_detalles.isEmpty) {
-      print('_FormularioCompra._guardar: No hay productos agregados');
+      debugPrint('_FormularioCompra._guardar: No hay productos agregados');
       _showError('Debe agregar al menos un producto');
       return;
     }
@@ -606,21 +606,21 @@ class _FormularioCompraState extends State<_FormularioCompra> {
       // Generar número de compra si es nueva
       String numeroCompra = widget.compra?.numeroCompra ?? '';
       if (numeroCompra.isEmpty) {
-        print('_FormularioCompra._guardar: Generando número de compra');
+        debugPrint('_FormularioCompra._guardar: Generando número de compra');
         numeroCompra = await _compraService.generarNumeroCompra();
-        print('_FormularioCompra._guardar: Número generado: $numeroCompra');
+        debugPrint('_FormularioCompra._guardar: Número generado: $numeroCompra');
       }
 
-      print('_FormularioCompra._guardar: Creando objeto Compra');
-      print('_FormularioCompra._guardar: numeroCompra: $numeroCompra');
-      print('_FormularioCompra._guardar: proveedor: ${_proveedorController.text.trim()}');
-      print('_FormularioCompra._guardar: fechaCompra: $_fechaCompra');
-      print('_FormularioCompra._guardar: destinoTipo: $_tipoDestino');
-      print('_FormularioCompra._guardar: destinoId: $_destinoId');
-      print('_FormularioCompra._guardar: estado: $_estado');
-      print('_FormularioCompra._guardar: subtotal: ${_calcularSubtotal()}');
-      print('_FormularioCompra._guardar: impuesto: ${_calcularImpuestos()}');
-      print('_FormularioCompra._guardar: total: ${_calcularTotal()}');
+      debugPrint('_FormularioCompra._guardar: Creando objeto Compra');
+      debugPrint('_FormularioCompra._guardar: numeroCompra: $numeroCompra');
+      debugPrint('_FormularioCompra._guardar: proveedor: ${_proveedorController.text.trim()}');
+      debugPrint('_FormularioCompra._guardar: fechaCompra: $_fechaCompra');
+      debugPrint('_FormularioCompra._guardar: destinoTipo: $_tipoDestino');
+      debugPrint('_FormularioCompra._guardar: destinoId: $_destinoId');
+      debugPrint('_FormularioCompra._guardar: estado: $_estado');
+      debugPrint('_FormularioCompra._guardar: subtotal: ${_calcularSubtotal()}');
+      debugPrint('_FormularioCompra._guardar: impuesto: ${_calcularImpuestos()}');
+      debugPrint('_FormularioCompra._guardar: total: ${_calcularTotal()}');
 
       final compra = Compra()
         ..numeroCompra = numeroCompra
@@ -644,30 +644,31 @@ class _FormularioCompraState extends State<_FormularioCompra> {
         ..sincronizado = false;
 
       if (widget.compra == null) {
-        print('_FormularioCompra._guardar: Creando nueva compra');
+        debugPrint('_FormularioCompra._guardar: Creando nueva compra');
         // Asignar el compraId a todos los detalles
         for (var detalle in _detalles) {
           detalle.compraId = numeroCompra;
-          print('_FormularioCompra._guardar: Detalle - productoId: ${detalle.productoId}, cantidad: ${detalle.cantidad}, precio: ${detalle.precioUnitario}, subtotal: ${detalle.subtotal}');
+          debugPrint('_FormularioCompra._guardar: Detalle - productoId: ${detalle.productoId}, cantidad: ${detalle.cantidad}, precio: ${detalle.precioUnitario}, subtotal: ${detalle.subtotal}');
         }
-        print('_FormularioCompra._guardar: Detalles asignados: ${_detalles.length}');
-        print('_FormularioCompra._guardar: Llamando a compraService.crear');
+        debugPrint('_FormularioCompra._guardar: Detalles asignados: ${_detalles.length}');
+        debugPrint('_FormularioCompra._guardar: Llamando a compraService.crear');
         await _compraService.crear(compra, _detalles);
-        print('_FormularioCompra._guardar: Compra creada exitosamente');
+        debugPrint('_FormularioCompra._guardar: Compra creada exitosamente');
+        if (!mounted) return;
         _showSuccess('Compra creada');
-        
-        // Notificar cambio en inventario
         InventarioNotifier.notifyChange(context);
       } else {
-        print('_FormularioCompra._guardar: Actualizando compra existente');
+        debugPrint('_FormularioCompra._guardar: Actualizando compra existente');
         await _compraService.actualizar(compra);
-        print('_FormularioCompra._guardar: Compra actualizada exitosamente');
+        debugPrint('_FormularioCompra._guardar: Compra actualizada exitosamente');
+        if (!mounted) return;
         _showSuccess('Compra actualizada');
       }
 
+      if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
-      print('_FormularioCompra._guardar: Error: $e');
+      debugPrint('_FormularioCompra._guardar: Error: $e');
       _showError('Error guardando compra: $e');
     }
   }
@@ -1209,6 +1210,7 @@ class _DialogoSugerenciasState extends ConsumerState<_DialogoSugerencias> {
         );
 
         if (numeroCompra != null) {
+          if (!mounted) return;
           _showSuccess('Compra creada: $numeroCompra');
           Navigator.pop(context, true);
         } else {
@@ -1261,7 +1263,7 @@ class _DialogoSugerenciasState extends ConsumerState<_DialogoSugerencias> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: _tipoSugerencia,
+                    initialValue: _tipoSugerencia,
                     decoration: const InputDecoration(
                       labelText: 'Tipo de Sugerencia',
                       border: OutlineInputBorder(),
@@ -1279,13 +1281,14 @@ class _DialogoSugerenciasState extends ConsumerState<_DialogoSugerencias> {
                     onChanged: (value) async {
                       setState(() => _tipoSugerencia = value!);
                       await _cargarSugerencias(ref.read(authProvider).tiendaActual);
+                      if (!mounted) return;
                     },
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: _destinoTipo,
+                    initialValue: _destinoTipo,
                     decoration: const InputDecoration(
                       labelText: 'Destino',
                       border: OutlineInputBorder(),
@@ -1319,7 +1322,7 @@ class _DialogoSugerenciasState extends ConsumerState<_DialogoSugerencias> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    value: _destinoId,
+                    initialValue: _destinoId,
                     decoration: const InputDecoration(
                       labelText: 'Seleccionar Destino',
                       border: OutlineInputBorder(),

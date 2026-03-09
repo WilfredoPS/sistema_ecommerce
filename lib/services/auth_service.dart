@@ -84,9 +84,8 @@ class AuthService {
       }
 
       // 1) Autenticar con Supabase (obtiene JWT para RLS)
-      AuthResponse? response;
       try {
-        response = await _supabaseService.signIn(email, password);
+        await _supabaseService.signIn(email, password);
       } catch (e) {
         // Falla (posible red/servidor). Intentar verificación offline con hash.
         AppLog.w('AuthService.login: Error con Supabase, intentando modo offline: $e');
@@ -150,21 +149,6 @@ class AuthService {
           await prefs.setInt(lockedKey, lockUntil);
           await prefs.setInt(attemptsKey, 0);
           throw Exception('Demasiados intentos fallidos. Cuenta bloqueada por 15 minutos.');
-        }
-        throw Exception('Credenciales inválidas. Intentos fallidos: $nextAttempts/5');
-      }
-      if (response == null || response.user == null) {
-        // fallo de autenticación
-        final currentAttempts = prefs.getInt(attemptsKey) ?? 0;
-        final nextAttempts = currentAttempts + 1;
-        await prefs.setInt(attemptsKey, nextAttempts);
-        // Política: 5 intentos → 15 minutos de bloqueo
-        if (nextAttempts >= 5) {
-          final lockMinutes = 15;
-          final lockUntil = DateTime.now().add(Duration(minutes: lockMinutes)).millisecondsSinceEpoch;
-          await prefs.setInt(lockedKey, lockUntil);
-          await prefs.setInt(attemptsKey, 0); // reset after lock
-          throw Exception('Demasiados intentos fallidos. Cuenta bloqueada por $lockMinutes minutos.');
         }
         throw Exception('Credenciales inválidas. Intentos fallidos: $nextAttempts/5');
       }
