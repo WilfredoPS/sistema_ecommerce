@@ -10,8 +10,8 @@ class Producto {
   int stockMinimo = 0;
 
   // Imagen del producto
-  String? imagenPath; // Ruta local de la imagen
-  String? imagenUrl; // URL de la imagen en Supabase (para sincronización)
+  String? imagenPath; // 
+  String? imagenUrl; // 
 
   // Para sincronización
   String? supabaseId;
